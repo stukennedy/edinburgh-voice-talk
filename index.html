@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complex Problems in Real-Time Voice AI | Stu Kennedy</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0f1a;
+            color: #ffffff;
+            overflow: hidden;
+        }
+        
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+        
+        .slide {
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .slide.active {
+            display: flex;
+            opacity: 1;
+        }
+        
+        .slide-counter {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            font-size: 0.9rem;
+            color: #4a5568;
+            font-weight: 300;
+        }
+        
+        /* Typography */
+        h1 {
+            font-size: 4.5rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 2rem;
+            text-align: center;
+            max-width: 90%;
+        }
+        
+        h2 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        h3 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #00d4ff;
+        }
+        
+        .subtitle {
+            font-size: 1.8rem;
+            font-weight: 300;
+            color: #94a3b8;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        
+        .speaker {
+            font-size: 1.5rem;
+            font-weight: 400;
+            color: #00d4ff;
+            margin-top: 2rem;
+        }
+        
+        .date {
+            font-size: 1.2rem;
+            color: #64748b;
+            margin-top: 0.5rem;
+        }
+        
+        /* Accent colors */
+        .accent {
+            color: #00d4ff;
+        }
+        
+        .warning {
+            color: #ff6b35;
+        }
+        
+        .success {
+            color: #10b981;
+        }
+        
+        /* Content layouts */
+        .content {
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+        
+        ul {
+            list-style: none;
+            font-size: 1.5rem;
+            line-height: 2;
+        }
+        
+        ul li {
+            margin-bottom: 1rem;
+            padding-left: 2rem;
+            position: relative;
+        }
+        
+        ul li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #00d4ff;
+            font-weight: 700;
+        }
+        
+        .metric {
+            font-size: 5rem;
+            font-weight: 900;
+            color: #00d4ff;
+            text-align: center;
+            margin: 2rem 0;
+        }
+        
+        .metric-label {
+            font-size: 1.5rem;
+            color: #94a3b8;
+            text-align: center;
+        }
+        
+        .code {
+            font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+            background: rgba(0, 212, 255, 0.1);
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.3rem;
+            color: #00d4ff;
+        }
+        
+        /* Section headers */
+        .section-header {
+            font-size: 6rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00d4ff 0%, #0084ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* SVG diagrams */
+        svg {
+            max-width: 100%;
+            height: auto;
+        }
+        
+        .diagram-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+        
+        /* Quote style */
+        .quote {
+            font-size: 2rem;
+            font-style: italic;
+            color: #94a3b8;
+            text-align: center;
+            padding: 2rem;
+            border-left: 4px solid #00d4ff;
+            margin: 2rem 0;
+        }
+        
+        /* Data table */
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .data-item {
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 1rem;
+            padding: 2rem;
+        }
+        
+        .data-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #00d4ff;
+        }
+        
+        .data-desc {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            margin-top: 0.5rem;
+        }
+        
+        /* Print styles */
+        @media print {
+            .slide {
+                page-break-after: always;
+                position: relative;
+                display: flex !important;
+                opacity: 1 !important;
+                height: 100vh;
+            }
+            
+            .slide-counter {
+                display: none;
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            h1 { font-size: 3rem; }
+            h2 { font-size: 2.5rem; }
+            .section-header { font-size: 4rem; }
+            .metric { font-size: 3.5rem; }
+            ul { font-size: 1.2rem; }
+            .two-column { grid-template-columns: 1fr; gap: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <h1>Complex Problems in<br>Real-Time Voice AI</h1>
+            <p class="subtitle">What Nobody Tells You About Going to Production</p>
+            <p class="speaker">Stu Kennedy</p>
+            <p class="date">Fluxwise AI • Edinburgh • February 26, 2026</p>
+        </div>
+        
+        <!-- Slide 2: Speaker Background -->
+        <div class="slide">
+            <div class="content">
+                <h2>About Me</h2>
+                <ul>
+                    <li>25+ years building production systems</li>
+                    <li>Maths research: <span class="accent">chaos theory</span>, fluid dynamics at Strathclyde</li>
+                    <li>Core HTMX contributor (websocket support for v4)</li>
+                    <li>Recent: Anam AI, Layercode, Medascend AI</li>
+                    <li>Co-founder, <span class="accent">Fluxwise AI</span></li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Slide 3: The Chaos Theory Connection -->
+        <div class="slide">
+            <div class="content">
+                <h2>Chaos Theory & Voice AI</h2>
+                <p class="quote">
+                    "Small changes in initial conditions cascade unpredictably through complex systems."
+                </p>
+                <p class="subtitle" style="margin-top: 2rem;">
+                    In voice AI: every 50ms of latency ripples through the entire user experience
+                </p>
+            </div>
+        </div>
+        
+        <!-- Slide 4: Agenda -->
+        <div class="slide">
+            <div class="content">
+                <h2>Today's Journey</h2>
+                <ul style="font-size: 1.8rem;">
+                    <li>The Deceptive Simplicity of Voice AI</li>
+                    <li>The Hard Problems (latency, turn-taking, accuracy)</li>
+                    <li>Live Demo: VoxBench</li>
+                    <li>Lessons from Production</li>
+                    <li>Q&A</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Slide 5: Section 1 Header -->
+        <div class="slide">
+            <h1 class="section-header">The Deceptive<br>Simplicity</h1>
+        </div>
+        
+        <!-- Slide 6: Hello World vs Reality -->
+        <div class="slide">
+            <div class="content">
+                <h2>The "Hello World" Demo</h2>
+                <div class="two-column">
+                    <div>
+                        <h3 class="success">Demo Day</h3>
+                        <ul>
+                            <li>Works perfectly</li>
+                            <li>Fast responses</li>
+                            <li>Investors impressed</li>
+                            <li>Ship it!</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="warning">Production</h3>
+                        <ul>
+                            <li>Awkward pauses</li>
+                            <li>Cuts users off</li>
+                            <li>Random failures</li>
+                            <li>Rewrite #1 begins...</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 7: Pipeline Diagram -->
+        <div class="slide">
+            <div class="content">
+                <h2>The Voice AI Pipeline</h2>
+                <div class="diagram-container">
+                    <svg viewBox="0 0 1200 300" style="max-width: 1200px;">
+                        <!-- Pipeline stages -->
+                        <!-- Microphone -->
+                        <circle cx="80" cy="150" r="40" fill="none" stroke="#00d4ff" stroke-width="3"/>
+                        <path d="M 70 140 L 70 160 M 80 130 L 80 170 M 90 140 L 90 160" stroke="#00d4ff" stroke-width="3" fill="none"/>
+                        <text x="80" y="220" text-anchor="middle" fill="#94a3b8" font-size="16">Microphone</text>
+                        
+                        <!-- Arrow -->
+                        <path d="M 130 150 L 180 150" stroke="#4a5568" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        
+                        <!-- ASR -->
+                        <rect x="190" y="110" width="140" height="80" rx="10" fill="#10b981" fill-opacity="0.2" stroke="#10b981" stroke-width="3"/>
+                        <text x="260" y="155" text-anchor="middle" fill="#10b981" font-size="20" font-weight="700">ASR</text>
+                        <text x="260" y="220" text-anchor="middle" fill="#94a3b8" font-size="14">200-500ms</text>
+                        
+                        <!-- Arrow -->
+                        <path d="M 340 150 L 380 150" stroke="#4a5568" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        
+                        <!-- Turn Detection -->
+                        <rect x="390" y="110" width="140" height="80" rx="10" fill="#f59e0b" fill-opacity="0.2" stroke="#f59e0b" stroke-width="3"/>
+                        <text x="460" y="148" text-anchor="middle" fill="#f59e0b" font-size="18" font-weight="700">Turn</text>
+                        <text x="460" y="165" text-anchor="middle" fill="#f59e0b" font-size="18" font-weight="700">Detection</text>
+                        <text x="460" y="220" text-anchor="middle" fill="#94a3b8" font-size="14">300-700ms</text>
+                        
+                        <!-- Arrow -->
+                        <path d="M 540 150 L 580 150" stroke="#4a5568" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        
+                        <!-- LLM -->
+                        <rect x="590" y="110" width="140" height="80" rx="10" fill="#ef4444" fill-opacity="0.2" stroke="#ef4444" stroke-width="3"/>
+                        <text x="660" y="155" text-anchor="middle" fill="#ef4444" font-size="20" font-weight="700">LLM</text>
+                        <text x="660" y="220" text-anchor="middle" fill="#94a3b8" font-size="14">200-800ms</text>
+                        
+                        <!-- Arrow -->
+                        <path d="M 740 150 L 780 150" stroke="#4a5568" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        
+                        <!-- TTS -->
+                        <rect x="790" y="110" width="140" height="80" rx="10" fill="#10b981" fill-opacity="0.2" stroke="#10b981" stroke-width="3"/>
+                        <text x="860" y="155" text-anchor="middle" fill="#10b981" font-size="20" font-weight="700">TTS</text>
+                        <text x="860" y="220" text-anchor="middle" fill="#94a3b8" font-size="14">100-300ms</text>
+                        
+                        <!-- Arrow -->
+                        <path d="M 940 150 L 980 150" stroke="#4a5568" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        
+                        <!-- Speaker -->
+                        <circle cx="1040" cy="150" r="40" fill="none" stroke="#00d4ff" stroke-width="3"/>
+                        <path d="M 1020 150 L 1035 140 L 1035 160 Z" fill="#00d4ff"/>
+                        <path d="M 1045 135 Q 1055 135 1055 150 Q 1055 165 1045 165" stroke="#00d4ff" stroke-width="2" fill="none"/>
+                        <path d="M 1050 130 Q 1065 130 1065 150 Q 1065 170 1050 170" stroke="#00d4ff" stroke-width="2" fill="none"/>
+                        <text x="1040" y="220" text-anchor="middle" fill="#94a3b8" font-size="16">Speaker</text>
+                        
+                        <!-- Arrow marker definition -->
+                        <defs>
+                            <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#4a5568"/>
+                            </marker>
+                        </defs>
+                        
+                        <!-- Legend -->
+                        <text x="600" y="270" text-anchor="middle" fill="#10b981" font-size="16">■ Fast</text>
+                        <text x="720" y="270" text-anchor="middle" fill="#f59e0b" font-size="16">■ Variable</text>
+                        <text x="840" y="270" text-anchor="middle" fill="#ef4444" font-size="16">■ Slow</text>
+                    </svg>
+                </div>
+                <p class="subtitle">Each stage adds latency and introduces errors</p>
+            </div>
+        </div>
+        
+        <!-- Slide 8: Why Rewrites Happen -->
+        <div class="slide">
+            <div class="content">
+                <h2>Why Every Startup Rewrites 3+ Times</h2>
+                <ul>
+                    <li><span class="warning">Rewrite #1:</span> "Let's just add caching"</li>
+                    <li><span class="warning">Rewrite #2:</span> "We need streaming everything"</li>
+                    <li><span class="warning">Rewrite #3:</span> "Move to the edge"</li>
+                    <li><span class="accent">Final form:</span> Distributed, streaming, edge-first architecture</li>
+                </ul>
+                <p class="subtitle" style="margin-top: 2rem;">Each rewrite: 2-4 weeks of engineering time</p>
+            </div>
+        </div>
+        
+        <!-- Slide 9: Section 2 Header -->
+        <div class="slide">
+            <h1 class="section-header">The Hard<br>Problems</h1>
+        </div>
+        
+        <!-- Slide 10: The Metric That Matters -->
+        <div class="slide">
+            <div class="content">
+                <h2>The Metric That Matters</h2>
+                <div class="metric warning">V2V</div>
+                <p class="metric-label">Voice-to-Voice Latency</p>
+                <p class="subtitle" style="margin-top: 2rem;">Not TTFB. Not ASR latency. Not TTS latency.</p>
+                <p class="subtitle"><span class="accent">End-to-end.</span> User stops speaking → First audio plays.</p>
+            </div>
+        </div>
+        
+        <!-- Slide 11: The 1200ms Budget -->
+        <div class="slide">
+            <div class="content">
+                <h2>The 1200ms Budget</h2>
+                <div class="diagram-container">
+                    <svg viewBox="0 0 900 400" style="max-width: 900px;">
+                        <!-- Y-axis labels -->
+                        <text x="80" y="120" text-anchor="end" fill="#10b981" font-size="16" font-weight="600">Best Case</text>
+                        <text x="80" y="220" text-anchor="end" fill="#f59e0b" font-size="16" font-weight="600">Typical</text>
+                        <text x="80" y="320" text-anchor="end" fill="#ef4444" font-size="16" font-weight="600">Worst Case</text>
+                        
+                        <!-- Best Case (1000ms) -->
+                        <rect x="100" y="100" width="200" height="40" fill="#10b981" fill-opacity="0.3"/>
+                        <text x="200" y="125" text-anchor="middle" fill="#10b981" font-size="14">ASR 200ms</text>
+                        
+                        <rect x="300" y="100" width="200" height="40" fill="#10b981" fill-opacity="0.5"/>
+                        <text x="400" y="125" text-anchor="middle" fill="#10b981" font-size="14">LLM 200ms</text>
+                        
+                        <rect x="500" y="100" width="100" height="40" fill="#10b981" fill-opacity="0.7"/>
+                        <text x="550" y="125" text-anchor="middle" fill="#10b981" font-size="14">TTS 100ms</text>
+                        
+                        <rect x="600" y="100" width="50" height="40" fill="#10b981"/>
+                        <text x="625" y="125" text-anchor="middle" fill="#0a0f1a" font-size="12" font-weight="700">Net</text>
+                        
+                        <text x="670" y="125" text-anchor="start" fill="#10b981" font-size="18" font-weight="700">1000ms</text>
+                        
+                        <!-- Typical (1500ms) -->
+                        <rect x="100" y="200" width="300" height="40" fill="#f59e0b" fill-opacity="0.3"/>
+                        <text x="250" y="225" text-anchor="middle" fill="#f59e0b" font-size="14">ASR 300ms</text>
+                        
+                        <rect x="400" y="200" width="400" height="40" fill="#f59e0b" fill-opacity="0.5"/>
+                        <text x="600" y="225" text-anchor="middle" fill="#f59e0b" font-size="14">LLM 400ms</text>
+                        
+                        <rect x="800" y="200" width="200" height="40" fill="#f59e0b" fill-opacity="0.7"/>
+                        <text x="900" y="225" text-anchor="middle" fill="#f59e0b" font-size="14">TTS 200ms</text>
+                        
+                        <rect x="1000" y="200" width="50" height="40" fill="#f59e0b"/>
+                        
+                        <text x="1070" y="225" text-anchor="start" fill="#f59e0b" font-size="18" font-weight="700">1500ms</text>
+                        
+                        <!-- Worst Case (3000ms+) -->
+                        <rect x="100" y="300" width="500" height="40" fill="#ef4444" fill-opacity="0.3"/>
+                        <text x="350" y="325" text-anchor="middle" fill="#ef4444" font-size="14">ASR 500ms</text>
+                        
+                        <rect x="600" y="300" width="800" height="40" fill="#ef4444" fill-opacity="0.5"/>
+                        <text x="1000" y="325" text-anchor="middle" fill="#ef4444" font-size="14">LLM + Function Call 2000ms</text>
+                        
+                        <rect x="1400" y="300" width="300" height="40" fill="#ef4444" fill-opacity="0.7"/>
+                        <text x="1550" y="325" text-anchor="middle" fill="#ef4444" font-size="14">TTS 300ms</text>
+                        
+                        <text x="1720" y="325" text-anchor="start" fill="#ef4444" font-size="18" font-weight="700">3000ms+</text>
+                        
+                        <!-- 1200ms threshold line -->
+                        <line x1="750" y1="80" x2="750" y2="360" stroke="#00d4ff" stroke-width="2" stroke-dasharray="5,5"/>
+                        <text x="750" y="70" text-anchor="middle" fill="#00d4ff" font-size="16" font-weight="700">← 1200ms threshold</text>
+                    </svg>
+                </div>
+                <p class="subtitle">Above 1200ms: conversation feels broken</p>
+            </div>
+        </div>
+        
+        <!-- Slide 12: The Latency Lie -->
+        <div class="slide">
+            <div class="content">
+                <h2>The Latency Lie</h2>
+                <div class="diagram-container">
+                    <svg viewBox="0 0 1000 350" style="max-width: 1000px;">
+                        <!-- What Marketing Says -->
+                        <text x="250" y="40" text-anchor="middle" fill="#00d4ff" font-size="24" font-weight="700">What Marketing Says</text>
+                        
+                        <rect x="100" y="70" width="300" height="80" rx="10" fill="rgba(0, 212, 255, 0.1)" stroke="#00d4ff" stroke-width="2"/>
+                        
+                        <text x="250" y="100" text-anchor="middle" fill="#00d4ff" font-size="48" font-weight="900">300ms</text>
+                        <text x="250" y="130" text-anchor="middle" fill="#94a3b8" font-size="16">LLM TTFB only</text>
+                        
+                        <!-- What Users Experience -->
+                        <text x="650" y="40" text-anchor="middle" fill="#ff6b35" font-size="24" font-weight="700">What Users Experience</text>
+                        
+                        <!-- Full pipeline -->
+                        <rect x="450" y="80" width="60" height="60" fill="#10b981" fill-opacity="0.3"/>
+                        <text x="480" y="115" text-anchor="middle" fill="#94a3b8" font-size="12">ASR</text>
+                        
+                        <rect x="510" y="80" width="100" height="60" fill="#ef4444" fill-opacity="0.5"/>
+                        <text x="560" y="115" text-anchor="middle" fill="#94a3b8" font-size="12">LLM</text>
+                        
+                        <rect x="610" y="80" width="60" height="60" fill="#10b981" fill-opacity="0.3"/>
+                        <text x="640" y="115" text-anchor="middle" fill="#94a3b8" font-size="12">TTS</text>
+                        
+                        <rect x="670" y="80" width="30" height="60" fill="#4a5568"/>
+                        <text x="685" y="115" text-anchor="middle" fill="#94a3b8" font-size="10">Net</text>
+                        
+                        <text x="565" y="170" text-anchor="middle" fill="#ff6b35" font-size="48" font-weight="900">1500ms</text>
+                        
+                        <!-- Arrow pointing to LLM -->
+                        <path d="M 250 170 Q 350 210 510 140" stroke="#00d4ff" stroke-width="2" fill="none" marker-end="url(#arrowhead2)"/>
+                        <text x="350" y="230" text-anchor="middle" fill="#00d4ff" font-size="14" style="font-style: italic;">This is what they measure</text>
+                        
+                        <!-- Full measurement -->
+                        <line x1="450" y1="190" x2="700" y2="190" stroke="#ff6b35" stroke-width="3"/>
+                        <line x1="450" y1="185" x2="450" y2="195" stroke="#ff6b35" stroke-width="3"/>
+                        <line x1="700" y1="185" x2="700" y2="195" stroke="#ff6b35" stroke-width="3"/>
+                        <text x="575" y="210" text-anchor="middle" fill="#ff6b35" font-size="14" style="font-style: italic;">This is what matters</text>
+                        
+                        <defs>
+                            <marker id="arrowhead2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#00d4ff"/>
+                            </marker>
+                        </defs>
+                        
+                        <!-- Bottom note -->
+                        <text x="500" y="280" text-anchor="middle" fill="#ff6b35" font-size="20" font-weight="700">5x difference</text>
+                        <text x="500" y="310" text-anchor="middle" fill="#94a3b8" font-size="16">"Sub-500ms" claims measure a single component, not the user experience</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 13: Turn-Taking Problem -->
+        <div class="slide">
+            <div class="content">
+                <h2>Turn-Taking: The Unsolved Problem</h2>
+                <div class="data-grid">
+                    <div class="data-item">
+                        <div class="data-value warning">Too Eager</div>
+                        <div class="data-desc">VAD threshold too short → cuts users off mid-sentence</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="data-value warning">Too Conservative</div>
+                        <div class="data-desc">VAD threshold too long → awkward 2-second pauses</div>
+                    </div>
+                </div>
+                <p class="subtitle" style="margin-top: 2rem;">VAD silence detection: 300-700ms. Getting it right? <span class="warning">Context-dependent.</span></p>
+            </div>
+        </div>
+        
+        <!-- Slide 14: Turn-Taking Dilemma -->
+        <div class="slide">
+            <div class="content">
+                <h2>The Turn-Taking Sweet Spot</h2>
+                <div class="diagram-container">
+                    <svg viewBox="0 0 1000 400" style="max-width: 1000px;">
+                        <!-- Timeline -->
+                        <line x1="50" y1="100" x2="950" y2="100" stroke="#4a5568" stroke-width="2"/>
+                        
+                        <!-- User speaking -->
+                        <rect x="100" y="80" width="300" height="40" fill="#00d4ff" fill-opacity="0.3" stroke="#00d4ff" stroke-width="2"/>
+                        <text x="250" y="105" text-anchor="middle" fill="#00d4ff" font-size="16" font-weight="600">User speaking...</text>
+                        
+                        <!-- Scenario 1: Too Eager (RED) -->
+                        <text x="500" y="50" text-anchor="middle" fill="#ef4444" font-size="18" font-weight="700">TOO EAGER</text>
+                        <line x1="350" y1="100" x2="350" y2="150" stroke="#ef4444" stroke-width="3" stroke-dasharray="5,5"/>
+                        <text x="350" y="170" text-anchor="middle" fill="#ef4444" font-size="14">Cut off at 300ms</text>
+                        <rect x="360" y="80" width="100" height="40" fill="#ef4444" fill-opacity="0.2" stroke="#ef4444" stroke-width="2"/>
+                        <text x="410" y="105" text-anchor="middle" fill="#94a3b8" font-size="14" style="font-style: italic;">...about the...</text>
+                        
+                        <!-- Scenario 2: Sweet Spot (GREEN) -->
+                        <text x="500" y="220" text-anchor="middle" fill="#10b981" font-size="18" font-weight="700">SWEET SPOT</text>
+                        <line x1="470" y1="250" x2="470" y2="300" stroke="#10b981" stroke-width="3"/>
+                        <text x="470" y="320" text-anchor="middle" fill="#10b981" font-size="14">500ms pause → natural</text>
+                        
+                        <rect x="100" y="230" width="300" height="40" fill="#00d4ff" fill-opacity="0.3" stroke="#00d4ff" stroke-width="2"/>
+                        <text x="250" y="255" text-anchor="middle" fill="#00d4ff" font-size="16" font-weight="600">User speaking...</text>
+                        
+                        <circle cx="410" cy="250" r="5" fill="#10b981"/>
+                        <circle cx="430" cy="250" r="5" fill="#10b981"/>
+                        <circle cx="450" cy="250" r="5" fill="#10b981"/>
+                        
+                        <rect x="480" y="230" width="200" height="40" fill="#10b981" fill-opacity="0.3" stroke="#10b981" stroke-width="2"/>
+                        <text x="580" y="255" text-anchor="middle" fill="#10b981" font-size="16" font-weight="600">AI responds</text>
+                        
+                        <!-- Scenario 3: Too Conservative (ORANGE) -->
+                        <text x="500" y="360" text-anchor="middle" fill="#f59e0b" font-size="18" font-weight="700">TOO CONSERVATIVE</text>
+                        
+                        <rect x="100" y="370" width="300" height="40" fill="#00d4ff" fill-opacity="0.3" stroke="#00d4ff" stroke-width="2"/>
+                        <text x="250" y="395" text-anchor="middle" fill="#00d4ff" font-size="16" font-weight="600">User finishes</text>
+                        
+                        <rect x="410" y="370" width="200" height="40" fill="#f59e0b" fill-opacity="0.2" stroke="#f59e0b" stroke-width="2"/>
+                        <text x="510" y="395" text-anchor="middle" fill="#f59e0b" font-size="16">...awkward silence...</text>
+                        
+                        <line x1="620" y1="390" x2="620" y2="440" stroke="#f59e0b" stroke-width="3" stroke-dasharray="5,5"/>
+                        <text x="620" y="460" text-anchor="middle" fill="#f59e0b" font-size="14">Waited 2 seconds</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 15: Interruption Handling -->
+        <div class="slide">
+            <div class="content">
+                <h2>Interruption Handling</h2>
+                <p class="quote">User barges in mid-response. What do you cancel? How do you track what they heard vs what you said?</p>
+                <ul style="margin-top: 2rem;">
+                    <li>Cancel TTS immediately? Or finish the sentence?</li>
+                    <li>Track audio playback position vs generation position</li>
+                    <li>Context window: what did the user actually hear?</li>
+                    <li>Resume? Start over? Acknowledge?</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Slide 16: ASR Error Cascade -->
+        <div class="slide">
+            <div class="content">
+                <h2>ASR Error Cascade</h2>
+                <div class="diagram-container">
+                    <svg viewBox="0 0 900 400" style="max-width: 900px;">
+                        <!-- Flow diagram showing cascade -->
+                        <!-- User says -->
+                        <rect x="50" y="50" width="200" height="60" rx="10" fill="rgba(0, 212, 255, 0.2)" stroke="#00d4ff" stroke-width="2"/>
+                        <text x="150" y="75" text-anchor="middle" fill="#00d4ff" font-size="14" font-weight="600">User says:</text>
+                        <text x="150" y="95" text-anchor="middle" fill="#ffffff" font-size="16">"Book flight to Edinburgh"</text>
+                        
+                        <!-- Arrow down -->
+                        <path d="M 150 120 L 150 160" stroke="#4a5568" stroke-width="2" marker-end="url(#arrowdown)"/>
+                        
+                        <!-- ASR transcribes -->
+                        <rect x="50" y="170" width="200" height="60" rx="10" fill="rgba(255, 107, 53, 0.2)" stroke="#ff6b35" stroke-width="2"/>
+                        <text x="150" y="195" text-anchor="middle" fill="#ff6b35" font-size="14" font-weight="600">ASR transcribes:</text>
+                        <text x="150" y="215" text-anchor="middle" fill="#ffffff" font-size="16">"Book flight to <tspan fill="#ef4444" font-weight="700">Edinburg</tspan>"</text>
+                        
+                        <!-- Arrow right -->
+                        <path d="M 260 200 L 310 200" stroke="#4a5568" stroke-width="2" marker-end="url(#arrowright)"/>
+                        
+                        <!-- LLM searches -->
+                        <rect x="320" y="170" width="200" height="60" rx="10" fill="rgba(255, 107, 53, 0.2)" stroke="#ff6b35" stroke-width="2"/>
+                        <text x="420" y="195" text-anchor="middle" fill="#ff6b35" font-size="14" font-weight="600">LLM searches:</text>
+                        <text x="420" y="215" text-anchor="middle" fill="#ffffff" font-size="16">City: "<tspan fill="#ef4444" font-weight="700">Edinburg</tspan>, TX"</text>
+                        
+                        <!-- Arrow right -->
+                        <path d="M 530 200 L 580 200" stroke="#4a5568" stroke-width="2" marker-end="url(#arrowright)"/>
+                        
+                        <!-- Tool returns -->
+                        <rect x="590" y="170" width="200" height="60" rx="10" fill="rgba(239, 68, 68, 0.2)" stroke="#ef4444" stroke-width="2"/>
+                        <text x="690" y="195" text-anchor="middle" fill="#ef4444" font-size="14" font-weight="600">Tool returns:</text>
+                        <text x="690" y="215" text-anchor="middle" fill="#ffffff" font-size="16">No flights found</text>
+                        
+                        <!-- Arrow down -->
+                        <path d="M 690 240 L 690 280" stroke="#4a5568" stroke-width="2" marker-end="url(#arrowdown)"/>
+                        
+                        <!-- User experience -->
+                        <rect x="590" y="290" width="200" height="60" rx="10" fill="rgba(239, 68, 68, 0.3)" stroke="#ef4444" stroke-width="3"/>
+                        <text x="690" y="315" text-anchor="middle" fill="#ef4444" font-size="16" font-weight="700">User: confused</text>
+                        <text x="690" y="335" text-anchor="middle" fill="#94a3b8" font-size="14">"Why can't it find Edinburgh?"</text>
+                        
+                        <!-- Error highlight -->
+                        <text x="450" y="380" text-anchor="middle" fill="#ff6b35" font-size="20" font-weight="700">95% WER sounds great...</text>
+                        <text x="450" y="410" text-anchor="middle" fill="#94a3b8" font-size="16">...until that 5% is a proper noun in your tool call</text>
+                        
+                        <defs>
+                            <marker id="arrowdown" markerWidth="10" markerHeight="10" refX="5" refY="8" orient="auto">
+                                <polygon points="0 0, 10 0, 5 10" fill="#4a5568"/>
+                            </marker>
+                            <marker id="arrowright" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#4a5568"/>
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 17: Function Calling Gap -->
+        <div class="slide">
+            <div class="content">
+                <h2>The Function Calling Gap</h2>
+                <div class="diagram-container">
+                    <svg viewBox="0 0 1100 300" style="max-width: 1100px;">
+                        <!-- Timeline -->
+                        <line x1="50" y1="150" x2="1050" y2="150" stroke="#4a5568" stroke-width="2"/>
+                        
+                        <!-- User asks -->
+                        <rect x="50" y="120" width="120" height="60" rx="5" fill="rgba(0, 212, 255, 0.2)" stroke="#00d4ff" stroke-width="2"/>
+                        <text x="110" y="155" text-anchor="middle" fill="#00d4ff" font-size="14" font-weight="600">User asks</text>
+                        
+                        <!-- LLM decides -->
+                        <rect x="180" y="120" width="120" height="60" rx="5" fill="rgba(16, 185, 129, 0.2)" stroke="#10b981" stroke-width="2"/>
+                        <text x="240" y="145" text-anchor="middle" fill="#10b981" font-size="12">LLM decides</text>
+                        <text x="240" y="165" text-anchor="middle" fill="#10b981" font-size="12">to call tool</text>
+                        
+                        <!-- THE GAP -->
+                        <rect x="310" y="100" width="400" height="100" rx="5" fill="rgba(239, 68, 68, 0.3)" stroke="#ef4444" stroke-width="3" stroke-dasharray="10,5"/>
+                        <text x="510" y="135" text-anchor="middle" fill="#ef4444" font-size="32" font-weight="900">SILENCE</text>
+                        <text x="510" y="165" text-anchor="middle" fill="#ff6b35" font-size="18">2-5 seconds</text>
+                        <text x="510" y="185" text-anchor="middle" fill="#94a3b8" font-size="14" style="font-style: italic;">User wonders if it's broken</text>
+                        
+                        <!-- Tool returns -->
+                        <rect x="720" y="120" width="120" height="60" rx="5" fill="rgba(16, 185, 129, 0.2)" stroke="#10b981" stroke-width="2"/>
+                        <text x="780" y="145" text-anchor="middle" fill="#10b981" font-size="12">Tool</text>
+                        <text x="780" y="165" text-anchor="middle" fill="#10b981" font-size="12">returns</text>
+                        
+                        <!-- LLM generates -->
+                        <rect x="850" y="120" width="120" height="60" rx="5" fill="rgba(16, 185, 129, 0.2)" stroke="#10b981" stroke-width="2"/>
+                        <text x="910" y="145" text-anchor="middle" fill="#10b981" font-size="12">LLM</text>
+                        <text x="910" y="165" text-anchor="middle" fill="#10b981" font-size="12">generates</text>
+                        
+                        <!-- TTS speaks -->
+                        <rect x="980" y="120" width="120" height="60" rx="5" fill="rgba(0, 212, 255, 0.2)" stroke="#00d4ff" stroke-width="2"/>
+                        <text x="1040" y="155" text-anchor="middle" fill="#00d4ff" font-size="14" font-weight="600">TTS speaks</text>
+                        
+                        <!-- Problem label -->
+                        <text x="510" y="250" text-anchor="middle" fill="#ff6b35" font-size="18" font-weight="700">Do you filler-speak? Stream partial results? Just wait?</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 18: Cost vs Quality -->
+        <div class="slide">
+            <div class="content">
+                <h2>Cost vs Quality Trade-offs</h2>
+                <div class="diagram-container">
+                    <svg viewBox="0 0 600 600" style="max-width: 600px;">
+                        <!-- Axes -->
+                        <line x1="80" y1="520" x2="580" y2="520" stroke="#4a5568" stroke-width="2" marker-end="url(#arrowright2)"/>
+                        <line x1="80" y1="520" x2="80" y2="20" stroke="#4a5568" stroke-width="2" marker-end="url(#arrowup)"/>
+                        
+                        <!-- Labels -->
+                        <text x="330" y="560" text-anchor="middle" fill="#94a3b8" font-size="18">Cost →</text>
+                        <text x="30" y="270" text-anchor="middle" fill="#94a3b8" font-size="18" transform="rotate(-90 30 270)">Quality/Speed →</text>
+                        
+                        <!-- Quadrants -->
+                        <rect x="80" y="270" width="250" height="250" fill="rgba(239, 68, 68, 0.1)"/>
+                        <rect x="330" y="270" width="250" height="250" fill="rgba(255, 107, 53, 0.1)"/>
+                        <rect x="80" y="20" width="250" height="250" fill="rgba(16, 185, 129, 0.1)"/>
+                        <rect x="330" y="20" width="250" height="250" fill="rgba(255, 107, 53, 0.1)"/>
+                        
+                        <!-- Data points -->
+                        <!-- Cheap + Fast + Dumb -->
+                        <circle cx="150" cy="400" r="15" fill="#ef4444"/>
+                        <text x="150" y="440" text-anchor="middle" fill="#ef4444" font-size="14" font-weight="600">Llama 3.1 8B</text>
+                        <text x="150" y="460" text-anchor="middle" fill="#94a3b8" font-size="12">Cheap, fast, dumb</text>
+                        
+                        <!-- Mid-range -->
+                        <circle cx="300" cy="250" r="15" fill="#f59e0b"/>
+                        <text x="300" y="290" text-anchor="middle" fill="#f59e0b" font-size="14" font-weight="600">GPT-4o mini</text>
+                        <text x="300" y="310" text-anchor="middle" fill="#94a3b8" font-size="12">Variable performance</text>
+                        
+                        <!-- Sweet Spot -->
+                        <circle cx="220" cy="150" r="20" fill="#10b981" stroke="#00d4ff" stroke-width="3"/>
+                        <text x="220" y="110" text-anchor="middle" fill="#10b981" font-size="16" font-weight="700">THE SWEET SPOT</text>
+                        <text x="220" y="190" text-anchor="middle" fill="#94a3b8" font-size="12">Speech-native models</text>
+                        <text x="220" y="205" text-anchor="middle" fill="#94a3b8" font-size="12">(Ultravox, Moshi)</text>
+                        
+                        <!-- Expensive + Slow + Smart -->
+                        <circle cx="480" cy="80" r="15" fill="#ff6b35"/>
+                        <text x="480" y="55" text-anchor="middle" fill="#ff6b35" font-size="14" font-weight="600">GPT-4o</text>
+                        <text x="480" y="120" text-anchor="middle" fill="#94a3b8" font-size="12">Expensive, slow, smart</text>
+                        
+                        <defs>
+                            <marker id="arrowright2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#4a5568"/>
+                            </marker>
+                            <marker id="arrowup" markerWidth="10" markerHeight="10" refX="3" refY="1" orient="auto">
+                                <polygon points="0 10, 6 0, 3 10" fill="#4a5568"/>
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+                <p class="subtitle">The sweet spot keeps moving</p>
+            </div>
+        </div>
+        
+        <!-- Slide 19: Section 3 Header -->
+        <div class="slide">
+            <h1 class="section-header">VoxBench<br>Demo</h1>
+        </div>
+        
+        <!-- Slide 20: VoxBench -->
+        <div class="slide">
+            <div class="content">
+                <h2>VoxBench: Open Benchmarking Tool</h2>
+                <ul>
+                    <li>Real-time comparison of voice AI providers</li>
+                    <li>Waveform visualisation + latency waterfalls</li>
+                    <li>Live metrics: V2V, TTFB, WER, interruption recovery</li>
+                    <li>A/B blind testing</li>
+                </ul>
+                <p class="subtitle" style="margin-top: 2rem;">
+                    <span class="accent">Live now:</span> Ultravox vs OpenAI Realtime vs Deepgram+LLM+TTS
+                </p>
+            </div>
+        </div>
+        
+        <!-- Slide 21: Demo Slide -->
+        <div class="slide">
+            <div class="content">
+                <div class="metric accent">🎤 DEMO TIME 🎤</div>
+                <p class="subtitle">Let's see the latency waterfalls in action</p>
+            </div>
+        </div>
+        
+        <!-- Slide 22: Section 4 Header -->
+        <div class="slide">
+            <h1 class="section-header">Production<br>Lessons</h1>
+        </div>
+        
+        <!-- Slide 23: War Stories -->
+        <div class="slide">
+            <div class="content">
+                <h2>War Stories from the Trenches</h2>
+                <div class="data-grid">
+                    <div class="data-item">
+                        <h3>Anam AI</h3>
+                        <div class="data-value success">2s → 350ms</div>
+                        <div class="data-desc">Rewrote ASR pipeline, streaming-first</div>
+                    </div>
+                    <div class="data-item">
+                        <h3>Layercode</h3>
+                        <div class="data-value warning">40+ Azure</div>
+                        <div class="data-desc">Smart routing across deployments; P95 still spikes to 2-5s</div>
+                    </div>
+                    <div class="data-item">
+                        <h3>Medascend AI</h3>
+                        <div class="data-value accent">Edge-first</div>
+                        <div class="data-desc">Cloudflare Workers + Durable Objects, streaming everything</div>
+                    </div>
+                    <div class="data-item">
+                        <h3>Reality Check</h3>
+                        <div class="data-value warning">Nobody</div>
+                        <div class="data-desc">...reliably does sub-500ms V2V on a founder's laptop over WiFi</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 24: Architecture That Works -->
+        <div class="slide">
+            <div class="content">
+                <h2>The Architecture That Works</h2>
+                <div class="diagram-container">
+                    <svg viewBox="0 0 1000 400" style="max-width: 1000px;">
+                        <!-- Edge layer -->
+                        <rect x="50" y="50" width="250" height="300" rx="15" fill="rgba(0, 212, 255, 0.1)" stroke="#00d4ff" stroke-width="3"/>
+                        <text x="175" y="90" text-anchor="middle" fill="#00d4ff" font-size="24" font-weight="700">Edge</text>
+                        <text x="175" y="115" text-anchor="middle" fill="#94a3b8" font-size="14">(Cloudflare Workers)</text>
+                        
+                        <rect x="80" y="140" width="190" height="50" rx="5" fill="rgba(0, 212, 255, 0.2)" stroke="#00d4ff" stroke-width="2"/>
+                        <text x="175" y="170" text-anchor="middle" fill="#ffffff" font-size="14">WebSocket Manager</text>
+                        
+                        <rect x="80" y="210" width="190" height="50" rx="5" fill="rgba(0, 212, 255, 0.2)" stroke="#00d4ff" stroke-width="2"/>
+                        <text x="175" y="240" text-anchor="middle" fill="#ffffff" font-size="14">Durable Objects</text>
+                        
+                        <rect x="80" y="280" width="190" height="50" rx="5" fill="rgba(0, 212, 255, 0.2)" stroke="#00d4ff" stroke-width="2"/>
+                        <text x="175" y="310" text-anchor="middle" fill="#ffffff" font-size="14">Session State</text>
+                        
+                        <!-- Streaming pipeline -->
+                        <rect x="350" y="50" width="600" height="300" rx="15" fill="rgba(16, 185, 129, 0.1)" stroke="#10b981" stroke-width="3"/>
+                        <text x="650" y="90" text-anchor="middle" fill="#10b981" font-size="24" font-weight="700">Streaming Pipeline</text>
+                        
+                        <!-- ASR -->
+                        <rect x="380" y="130" width="150" height="60" rx="10" fill="rgba(16, 185, 129, 0.3)" stroke="#10b981" stroke-width="2"/>
+                        <text x="455" y="155" text-anchor="middle" fill="#10b981" font-size="16" font-weight="600">Streaming ASR</text>
+                        <text x="455" y="175" text-anchor="middle" fill="#94a3b8" font-size="12">Deepgram/AssemblyAI</text>
+                        
+                        <!-- Arrow -->
+                        <path d="M 540 160 L 570 160" stroke="#10b981" stroke-width="3" marker-end="url(#arrowgreen)"/>
+                        
+                        <!-- LLM -->
+                        <rect x="580" y="130" width="150" height="60" rx="10" fill="rgba(16, 185, 129, 0.3)" stroke="#10b981" stroke-width="2"/>
+                        <text x="655" y="155" text-anchor="middle" fill="#10b981" font-size="16" font-weight="600">Streaming LLM</text>
+                        <text x="655" y="175" text-anchor="middle" fill="#94a3b8" font-size="12">GPT-4o mini/Sonnet</text>
+                        
+                        <!-- Arrow -->
+                        <path d="M 740 160 L 770 160" stroke="#10b981" stroke-width="3" marker-end="url(#arrowgreen)"/>
+                        
+                        <!-- TTS -->
+                        <rect x="780" y="130" width="150" height="60" rx="10" fill="rgba(16, 185, 129, 0.3)" stroke="#10b981" stroke-width="2"/>
+                        <text x="855" y="155" text-anchor="middle" fill="#10b981" font-size="16" font-weight="600">Streaming TTS</text>
+                        <text x="855" y="175" text-anchor="middle" fill="#94a3b8" font-size="12">ElevenLabs/Cartesia</text>
+                        
+                        <!-- Key principle -->
+                        <rect x="380" y="230" width="550" height="100" rx="10" fill="rgba(0, 212, 255, 0.2)" stroke="#00d4ff" stroke-width="2"/>
+                        <text x="655" y="265" text-anchor="middle" fill="#00d4ff" font-size="22" font-weight="700">Everything streams.</text>
+                        <text x="655" y="295" text-anchor="middle" fill="#00d4ff" font-size="22" font-weight="700">Nothing batches.</text>
+                        
+                        <!-- Connection arrow -->
+                        <path d="M 310 200 L 340 200" stroke="#4a5568" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrowgray)"/>
+                        
+                        <defs>
+                            <marker id="arrowgreen" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#10b981"/>
+                            </marker>
+                            <marker id="arrowgray" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#4a5568"/>
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 25: Speech-Native Models -->
+        <div class="slide">
+            <div class="content">
+                <h2>Speech-Native Models</h2>
+                <div class="two-column">
+                    <div>
+                        <h3 class="accent">The Promise</h3>
+                        <ul>
+                            <li>Skip ASR entirely</li>
+                            <li>500-900ms V2V latency</li>
+                            <li>Better prosody understanding</li>
+                            <li>Lower cost</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="warning">Why Not Yet?</h3>
+                        <ul>
+                            <li>Limited model availability</li>
+                            <li>Training data scarcity</li>
+                            <li>Tooling immaturity</li>
+                            <li>Integration complexity</li>
+                        </ul>
+                    </div>
+                </div>
+                <p class="subtitle" style="margin-top: 2rem;"><span class="accent">Ultravox</span> and <span class="accent">Moshi</span> are leading the charge</p>
+            </div>
+        </div>
+        
+        <!-- Slide 26: Key Takeaways -->
+        <div class="slide">
+            <h1 class="section-header">Key<br>Takeaways</h1>
+        </div>
+        
+        <!-- Slide 27: Takeaway 1 -->
+        <div class="slide">
+            <div class="content">
+                <div class="metric">1200ms</div>
+                <p class="metric-label">The conversational latency threshold</p>
+                <p class="subtitle" style="margin-top: 2rem;">Above this, users perceive the system as broken</p>
+            </div>
+        </div>
+        
+        <!-- Slide 28: Takeaway 2 -->
+        <div class="slide">
+            <div class="content">
+                <h2>Marketing vs Reality</h2>
+                <p class="quote">
+                    "300ms" claims measure a single component.<br>
+                    V2V latency is what users experience.
+                </p>
+                <p class="subtitle" style="margin-top: 2rem;">
+                    Measure end-to-end. Always.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Slide 29: Takeaway 3 -->
+        <div class="slide">
+            <div class="content">
+                <h2>Small Changes Cascade</h2>
+                <p class="quote">
+                    Like chaos theory: sensitivity to initial conditions.<br>
+                    50ms of ASR latency ripples through the entire experience.
+                </p>
+                <ul style="margin-top: 2rem;">
+                    <li>Profile every stage of your pipeline</li>
+                    <li>Optimize the bottlenecks</li>
+                    <li>Test with real network conditions</li>
+                    <li>Monitor P95, not just P50</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Slide 30: Takeaway 4 -->
+        <div class="slide">
+            <div class="content">
+                <h2>Edge + Streaming = Production</h2>
+                <div class="data-grid">
+                    <div class="data-item">
+                        <div class="data-value accent">Edge-first</div>
+                        <div class="data-desc">Cloudflare Workers, not VMs in us-east-1</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="data-value accent">Stream everything</div>
+                        <div class="data-desc">ASR, LLM, TTS — no batching</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="data-value accent">Durable state</div>
+                        <div class="data-desc">Track context, manage interruptions</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="data-value accent">Test relentlessly</div>
+                        <div class="data-desc">Real devices, real networks, real users</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 31: Final Thought -->
+        <div class="slide">
+            <div class="content">
+                <h2>Voice AI is <span class="warning">hard</span>.</h2>
+                <h2 style="margin-top: 2rem;">Production Voice AI is <span class="warning">harder</span>.</h2>
+                <p class="subtitle" style="margin-top: 3rem;">
+                    But when you get it right, it's <span class="accent">magical</span>.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Slide 32: Thank You -->
+        <div class="slide">
+            <h1>Thank You</h1>
+            <p class="subtitle" style="margin-top: 2rem;">Questions?</p>
+            <div style="margin-top: 4rem;">
+                <p class="speaker">Stu Kennedy</p>
+                <p class="date">stu@fluxwise.ai</p>
+                <p class="date" style="margin-top: 1rem;">@stukennedy</p>
+                <p class="date" style="margin-top: 2rem; font-size: 1rem; color: #64748b;">
+                    VoxBench: github.com/fluxwise/voxbench
+                </p>
+            </div>
+        </div>
+        
+    </div>
+    
+    <div class="slide-counter">
+        <span id="current-slide">1</span> / <span id="total-slides">32</span>
+    </div>
+    
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('total-slides').textContent = totalSlides;
+        
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current-slide').textContent = currentSlide + 1;
+        }
+        
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+        
+        function prevSlide() {
+            showSlide(currentSlide - 1);
+        }
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            } else if (e.key === 'Home') {
+                showSlide(0);
+            } else if (e.key === 'End') {
+                showSlide(totalSlides - 1);
+            }
+        });
+        
+        // Click navigation
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.slide')) {
+                nextSlide();
+            }
+        });
+        
+        // Prevent default space bar scrolling
+        window.addEventListener('keydown', (e) => {
+            if (e.key === ' ' && e.target === document.body) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>
