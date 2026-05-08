@@ -245,7 +245,7 @@
             }
         }
         
-        /* Responsive */
+        /* Responsive - Tablet */
         @media (max-width: 1024px) {
             h1 { font-size: 3rem; }
             h2 { font-size: 2.5rem; }
@@ -253,6 +253,76 @@
             .metric { font-size: 3.5rem; }
             ul { font-size: 1.2rem; }
             .two-column { grid-template-columns: 1fr; gap: 2rem; }
+            .subtitle { font-size: 1.4rem; }
+            .speaker { font-size: 1.3rem; }
+            .quote { font-size: 1.6rem; padding: 1.5rem; }
+            .data-value { font-size: 2rem; }
+            .slide { padding: 2rem; }
+            .data-grid { gap: 1rem; }
+        }
+        
+        /* Responsive - Phone */
+        @media (max-width: 640px) {
+            body { overflow: auto; -webkit-overflow-scrolling: touch; }
+            .presentation { width: 100%; min-height: 100vh; }
+            .slide { 
+                position: relative; 
+                padding: 1.5rem 1rem;
+                min-height: 100vh;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            h1 { font-size: 2rem; margin-bottom: 1rem; max-width: 100%; }
+            h2 { font-size: 1.6rem; margin-bottom: 1rem; }
+            h3 { font-size: 1.2rem; }
+            .section-header { font-size: 2.5rem; }
+            .metric { font-size: 2.5rem; margin: 1rem 0; }
+            .metric-label { font-size: 1.1rem; }
+            .subtitle { font-size: 1.1rem; }
+            .speaker { font-size: 1.1rem; margin-top: 1rem; }
+            .date { font-size: 0.9rem; }
+            ul { font-size: 1rem; line-height: 1.8; }
+            ul li { margin-bottom: 0.5rem; padding-left: 1.5rem; }
+            .quote { font-size: 1.2rem; padding: 1rem; margin: 1rem 0; }
+            .two-column { grid-template-columns: 1fr; gap: 1.5rem; }
+            .data-grid { grid-template-columns: 1fr; gap: 0.75rem; }
+            .data-item { padding: 1rem; border-radius: 0.75rem; }
+            .data-value { font-size: 1.5rem; }
+            .data-desc { font-size: 0.9rem; }
+            .diagram-container { 
+                overflow-x: auto; 
+                -webkit-overflow-scrolling: touch;
+                margin: 1rem -0.5rem;
+                padding: 0 0.5rem;
+            }
+            .diagram-container svg { min-width: 600px; }
+            .slide-counter { 
+                bottom: 1rem; 
+                right: 1rem; 
+                font-size: 0.8rem;
+                background: rgba(10, 15, 26, 0.8);
+                padding: 0.3rem 0.6rem;
+                border-radius: 1rem;
+            }
+            .content { max-width: 100%; }
+        }
+        
+        /* Swipe hint on mobile */
+        .swipe-hint {
+            display: none;
+            position: fixed;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            color: #4a5568;
+            opacity: 0.6;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+        .swipe-hint.hidden { opacity: 0; }
+        @media (max-width: 640px) {
+            .swipe-hint { display: block; }
         }
     </style>
 </head>
@@ -1058,6 +1128,7 @@
         
     </div>
     
+    <div class="swipe-hint" id="swipe-hint">← swipe →</div>
     <div class="slide-counter">
         <span id="current-slide">1</span> / <span id="total-slides">32</span>
     </div>
@@ -1066,6 +1137,7 @@
         let currentSlide = 0;
         const slides = document.querySelectorAll('.slide');
         const totalSlides = slides.length;
+        const isMobile = window.matchMedia('(max-width: 640px)').matches;
         
         document.getElementById('total-slides').textContent = totalSlides;
         
@@ -1074,6 +1146,17 @@
             currentSlide = (n + totalSlides) % totalSlides;
             slides[currentSlide].classList.add('active');
             document.getElementById('current-slide').textContent = currentSlide + 1;
+            
+            // Hide swipe hint after first navigation
+            const hint = document.getElementById('swipe-hint');
+            if (hint && !hint.classList.contains('hidden')) {
+                hint.classList.add('hidden');
+            }
+            
+            // Scroll to top of slide on mobile
+            if (isMobile) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
         }
         
         function nextSlide() {
@@ -1087,8 +1170,10 @@
         // Keyboard navigation
         document.addEventListener('keydown', (e) => {
             if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
                 nextSlide();
             } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
                 prevSlide();
             } else if (e.key === 'Home') {
                 showSlide(0);
@@ -1097,12 +1182,37 @@
             }
         });
         
-        // Click navigation
-        document.addEventListener('click', (e) => {
-            if (e.target.closest('.slide')) {
-                nextSlide();
+        // Click/tap navigation (desktop only — mobile uses swipe)
+        if (!isMobile) {
+            document.addEventListener('click', (e) => {
+                if (e.target.closest('.slide')) {
+                    nextSlide();
+                }
+            });
+        }
+        
+        // Touch swipe navigation
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchStartTime = 0;
+        
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+            touchStartTime = Date.now();
+        }, { passive: true });
+        
+        document.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].screenX - touchStartX;
+            const dy = e.changedTouches[0].screenY - touchStartY;
+            const dt = Date.now() - touchStartTime;
+            
+            // Only trigger on horizontal swipes (>50px, faster than vertical, <500ms)
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && dt < 500) {
+                if (dx < 0) nextSlide();
+                else prevSlide();
             }
-        });
+        }, { passive: true });
         
         // Prevent default space bar scrolling
         window.addEventListener('keydown', (e) => {
